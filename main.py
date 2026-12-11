@@ -4,25 +4,26 @@ import sys
 import subprocess
 from pathlib import Path
 
-GUI_FILE_NAME = "gui"
+UI_FILE_NAMES = ("gui", "profile_dialog", "weekly_summary")
 PROJECT_DIR = Path(__file__).resolve().parent
 
 
 def main() -> int:
     try:
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "PyQt5.uic.pyuic",
-                "-x",
-                f"{GUI_FILE_NAME}.ui",
-                "-o",
-                f"{GUI_FILE_NAME}.py",
-            ],
-            cwd=PROJECT_DIR,
-            check=True,
-        )
+        for ui_file_name in UI_FILE_NAMES:
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "PyQt5.uic.pyuic",
+                    "-x",
+                    f"{ui_file_name}.ui",
+                    "-o",
+                    f"{ui_file_name}.py",
+                ],
+                cwd=PROJECT_DIR,
+                check=True,
+            )
     except (OSError, subprocess.CalledProcessError) as error:
         print(f"UI 파일 변환에 실패했습니다: {error}", file=sys.stderr)
         return 1

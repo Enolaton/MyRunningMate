@@ -14,8 +14,10 @@ sample_data/
 .DS_Store
 Thumbs.db
 
-# gui.py 파일은 main이 실행되면 ui를 호출하여 변환하므로 포함하지 않음
+# UI Python files are generated from their .ui sources when main runs.
 gui.py
+profile_dialog.py
+weekly_summary.py
 
 # 테스트 페르소나 
 tests/

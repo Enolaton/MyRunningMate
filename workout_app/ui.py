@@ -18,6 +18,8 @@ from PyQt5.QtNetwork import (
 from PyQt5.QtWidgets import *
 
 from gui import Ui_MainWindow
+from profile_dialog import Ui_ProfileDialog
+from weekly_summary import Ui_WeeklySummaryPage
 from workout_app.gpx_parser import GPXParseError, distance_m, parse_gpx
 from workout_app.models import Profile, TrackPoint, Workout
 from workout_app.storage import ProfileStore, WorkoutStore
@@ -342,51 +344,28 @@ class WorkoutPlot(QWidget):
         painter.drawText(4, int(plot.bottom()), f"{low:.0f} m")
 
 
-class ProfileDialog(QDialog):
+class ProfileDialog(QDialog, Ui_ProfileDialog):
     def __init__(self, profile: Profile | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("사용자 프로필")
+        self.setupUi(self)
         self.setModal(True)
 
-        self.name_input = QLineEdit(profile.name if profile else "")
-        self.gender_input = QComboBox()
-        self.gender_input.addItem("선택 안 함", "")
-        self.gender_input.addItem("남성", "male")
-        self.gender_input.addItem("여성", "female")
-        self.gender_input.addItem("기타", "other")
+        self.name_input.setText(profile.name if profile else "")
+        self.gender_input.setItemData(0, "")
+        self.gender_input.setItemData(1, "male")
+        self.gender_input.setItemData(2, "female")
+        self.gender_input.setItemData(3, "other")
         if profile:
             index = self.gender_input.findData(profile.gender)
             if index < 0:
                 index = self.gender_input.findText(profile.gender)
             if index >= 0:
                 self.gender_input.setCurrentIndex(index)
-        self.age_input = QSpinBox()
-        self.age_input.setRange(1, 120)
         self.age_input.setValue(profile.age if profile else 30)
-        self.height_input = QDoubleSpinBox()
-        self.height_input.setRange(1, 250)
-        self.height_input.setDecimals(1)
-        self.height_input.setSuffix(" cm")
         self.height_input.setValue(profile.height_cm if profile else 170.0)
-        self.weight_input = QDoubleSpinBox()
-        self.weight_input.setRange(1, 500)
-        self.weight_input.setDecimals(1)
-        self.weight_input.setSuffix(" kg")
         self.weight_input.setValue(profile.weight_kg if profile else 65.0)
-
-        form = QFormLayout()
-        form.addRow("이름", self.name_input)
-        form.addRow("성별", self.gender_input)
-        form.addRow("나이", self.age_input)
-        form.addRow("키", self.height_input)
-        form.addRow("몸무게", self.weight_input)
-        buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(self._accept_if_valid)
-        buttons.rejected.connect(self.reject)
-
-        layout = QVBoxLayout(self)
-        layout.addLayout(form)
-        layout.addWidget(buttons)
+        self.button_box.accepted.connect(self._accept_if_valid)
+        self.button_box.rejected.connect(self.reject)
 
     def profile(self) -> Profile:
         return Profile(
@@ -503,17 +482,16 @@ class WorkoutListRow(QWidget):
         super().mousePressEvent(event)
 
 
-class SummaryPage(QWidget):
+class SummaryPage(QWidget, Ui_WeeklySummaryPage):
     def __init__(self, period: str, workouts: list[Workout]) -> None:
         super().__init__()
+        self.setupUi(self)
         self.period = period
         self.workouts = workouts
         today = QDate.currentDate()
         self.selected_year = today.year()
         self.selected_month = today.month()
         self.selected_week: int | None = None
-        self.year_input = QSpinBox()
-        self.year_input.setRange(1900, 2200)
         self.year_input.setValue(self.selected_year)
         self.year_input.valueChanged.connect(self._year_changed)
         self.month_buttons: dict[int, QPushButton] = {}
@@ -523,39 +501,36 @@ class SummaryPage(QWidget):
         self._month_group.setExclusive(True)
         self._week_group = QButtonGroup(self)
         self._week_group.setExclusive(True)
-        self.period_label = QLabel()
-        self.metric_values: dict[str, QLabel] = {}
-        metrics = QHBoxLayout()
-        metric_titles = ["운동 횟수", "총 거리", "총 운동 시간", "평균 거리", "평균 페이스"]
-        for title in metric_titles:
-            card = QFrame()
+        self.metric_values = {
+            "운동 횟수": self.metric_workout_count,
+            "총 거리": self.metric_total_distance,
+            "총 운동 시간": self.metric_total_duration,
+            "평균 거리": self.metric_average_distance,
+            "평균 페이스": self.metric_average_pace,
+        }
+        for card, card_layout in (
+            (self.workoutCountCard, self.workoutCountLayout),
+            (self.totalDistanceCard, self.totalDistanceLayout),
+            (self.totalDurationCard, self.totalDurationLayout),
+            (self.averageDistanceCard, self.averageDistanceLayout),
+            (self.averagePaceCard, self.averagePaceLayout),
+        ):
             card.setObjectName("metricCard")
-            card_layout = QVBoxLayout(card)
             card_layout.setContentsMargins(14, 12, 14, 12)
-            caption = QLabel(title)
+        for caption in (
+            self.workoutCountCaption,
+            self.totalDistanceCaption,
+            self.totalDurationCaption,
+            self.averageDistanceCaption,
+            self.averagePaceCaption,
+        ):
             caption.setStyleSheet("color: #687386; font-size: 12px;")
-            value = QLabel("—")
+        for value in self.metric_values.values():
             value.setStyleSheet("color: #172033; font-size: 18px; font-weight: 700;")
-            card_layout.addWidget(caption)
-            card_layout.addWidget(value)
-            metrics.addWidget(card)
-            self.metric_values[title] = value
-
-        self.daily_list = QListWidget()
-        self.daily_list.setAlternatingRowColors(True)
-        heading = "날짜별 거리" if period == "week" else "일별 운동 거리"
-        self.daily_heading = QLabel(heading)
+        self.daily_heading.setText(
+            "날짜별 거리" if period == "week" else "일별 운동 거리"
+        )
         self.daily_heading.setStyleSheet("font-size: 16px; font-weight: 700; color: #172033;")
-
-        layout = QVBoxLayout(self)
-        controls = QHBoxLayout()
-        controls.addWidget(QLabel("연도"))
-        controls.addWidget(self.year_input)
-        controls.addStretch(1)
-        controls.addWidget(self.period_label)
-        layout.addLayout(controls)
-        self.month_selector = QWidget()
-        self.month_grid = QGridLayout(self.month_selector)
         self.month_grid.setContentsMargins(0, 4, 0, 4)
         self.month_grid.setSpacing(6)
         for month in range(1, 13):
@@ -566,14 +541,7 @@ class SummaryPage(QWidget):
             self._month_group.addButton(button, month)
             self.month_buttons[month] = button
             self.month_grid.addWidget(button, (month - 1) // 6, (month - 1) % 6)
-        layout.addWidget(QLabel("월 선택"))
-        layout.addWidget(self.month_selector)
-        self.week_selector = QWidget()
-        self.week_buttons_layout = QHBoxLayout(self.week_selector)
         self.week_buttons_layout.setContentsMargins(0, 0, 0, 0)
-        self.week_heading = QLabel("주차 선택")
-        layout.addWidget(self.week_heading)
-        layout.addWidget(self.week_selector)
         if self.period == "month":
             self.week_heading.hide()
             self.week_selector.hide()
@@ -588,9 +556,7 @@ class SummaryPage(QWidget):
         )
         self.month_buttons[self.selected_month].setChecked(True)
         self._rebuild_week_buttons()
-        layout.addLayout(metrics)
-        layout.addWidget(self.daily_heading)
-        layout.addWidget(self.daily_list)
+        self.daily_list.setAlternatingRowColors(True)
         self.refresh()
 
     def set_workouts(self, workouts: list[Workout]) -> None:
@@ -694,7 +660,7 @@ class SummaryPage(QWidget):
             pace_text = "—"
         else:
             pace_minutes, seconds = divmod(int(round(pace_seconds)), 60)
-            pace_text = f"{pace_minutes}:{seconds:02d} /km"
+            pace_text = f"{pace_minutes}'{seconds:02d}\" /km"
 
         self.metric_values["운동 횟수"].setText(f"{len(period_workouts)}회")
         self.metric_values["총 거리"].setText(f"{total_km:.2f} km")

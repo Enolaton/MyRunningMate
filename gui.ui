@@ -2,9 +2,6 @@
 <ui version="4.0">
  <class>MainWindow</class>
  <widget class="QMainWindow" name="MainWindow">
-  <property name="windowTitle">
-   <string>러닝 메이트</string>
-  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -12,6 +9,9 @@
     <width>1120</width>
     <height>760</height>
    </rect>
+  </property>
+  <property name="windowTitle">
+   <string>러닝 메이트</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="mainLayout">
@@ -53,9 +53,12 @@
           </property>
           <item>
            <widget class="QWidget" name="recordListPanel">
-           <layout class="QVBoxLayout" name="recordListPanelLayout">
+            <layout class="QVBoxLayout" name="recordListPanelLayout">
             <item>
              <widget class="QTabWidget" name="record_views">
+              <property name="currentIndex">
+               <number>0</number>
+              </property>
               <widget class="QWidget" name="listPage">
                <attribute name="title">
                 <string>리스트로 보기</string>
@@ -85,12 +88,12 @@
               </widget>
              </widget>
             </item>
-           </layout>
+            </layout>
            </widget>
           </item>
           <item>
            <widget class="QWidget" name="detailPanel">
-           <layout class="QVBoxLayout" name="detailPanelLayout">
+            <layout class="QVBoxLayout" name="detailPanelLayout">
             <item>
              <widget class="QLabel" name="detail_title">
               <property name="text">
@@ -108,28 +111,28 @@
             <item>
              <widget class="QWidget" name="metrics">
               <layout class="QHBoxLayout" name="metrics_layout">
-               <property name="leftMargin">
-                <number>0</number>
-               </property>
-               <property name="topMargin">
-                <number>4</number>
-               </property>
-               <property name="rightMargin">
-                <number>0</number>
-               </property>
-               <property name="bottomMargin">
-                <number>4</number>
-               </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>4</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>4</number>
+              </property>
               </layout>
              </widget>
             </item>
             <item>
              <widget class="QCheckBox" name="osm_map_toggle">
-              <property name="text">
-               <string>OpenStreetMap 배경 지도 불러오기</string>
-              </property>
               <property name="toolTip">
                <string>켜면 현재 운동 경로 주변의 지도 타일을 온라인으로 요청합니다. 운동 위치가 OpenStreetMap 타일 제공자에게 전달됩니다.</string>
+              </property>
+              <property name="text">
+               <string>OpenStreetMap 배경 지도 불러오기</string>
               </property>
              </widget>
             </item>
@@ -142,18 +145,18 @@
                </size>
               </property>
               <layout class="QVBoxLayout" name="route_plot_layout">
-               <property name="leftMargin">
-                <number>0</number>
-               </property>
-               <property name="topMargin">
-                <number>0</number>
-               </property>
-               <property name="rightMargin">
-                <number>0</number>
-               </property>
-               <property name="bottomMargin">
-                <number>0</number>
-               </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
               </layout>
              </widget>
             </item>
@@ -166,18 +169,18 @@
                </size>
               </property>
               <layout class="QVBoxLayout" name="elevation_plot_layout">
-               <property name="leftMargin">
-                <number>0</number>
-               </property>
-               <property name="topMargin">
-                <number>0</number>
-               </property>
-               <property name="rightMargin">
-                <number>0</number>
-               </property>
-               <property name="bottomMargin">
-                <number>0</number>
-               </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
               </layout>
              </widget>
             </item>
@@ -188,11 +191,8 @@
               </property>
              </widget>
             </item>
-           </layout>
+            </layout>
            </widget>
-           <property name="stretch">
-            <number>1</number>
-           </property>
           </item>
          </layout>
         </item>

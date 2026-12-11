@@ -62,7 +62,7 @@ flowchart LR
 | 구분 | 기술 |
 |---|---|
 | 언어 | Python 3.10 이상 |
-| 데스크톱 UI | PyQt5, Qt Designer (`gui.ui` → 실행 시 `gui.py` 생성) |
+| 데스크톱 UI | PyQt5, Qt Designer (`gui.ui`, `profile_dialog.ui`, `weekly_summary.ui` → 실행 시 Python 파일 생성) |
 | 데이터 처리 | Python 표준 라이브러리 `xml.etree.ElementTree`, `datetime`, `zoneinfo` |
 | 데이터 저장 | JSON 로컬 파일 |
 | 온라인 지도 | OpenStreetMap 타일 서버, PyQt5 QtNetwork |
@@ -74,7 +74,11 @@ flowchart LR
 .
 ├── main.py                 실행 진입점 및 UI 변환
 ├── gui.ui                  Qt Designer 메인 화면
-├── gui.py                  gui.ui에서 자동 생성되는 화면 클래스
+├── gui.py                  gui.ui에서 실행 시 생성되는 화면 클래스
+├── profile_dialog.ui       Qt Designer 사용자 프로필 입력 화면
+├── profile_dialog.py       profile_dialog.ui에서 실행 시 생성되는 화면 클래스
+├── weekly_summary.ui       Qt Designer 주간 요약 화면
+├── weekly_summary.py       weekly_summary.ui에서 실행 시 생성되는 화면 클래스
 ├── requirements.txt        Python 의존성
 ├── images                  README 첨부 이미지 파일
     ├── image1.png
@@ -99,7 +103,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-`main.py`가 실행될 때마다 `gui.ui`를 `gui.py`로 변환합니다. 변환 도구는 PyQt5에 포함되어 있어 별도 설치가 필요하지 않습니다. 첫 실행 시 프로필을 등록하고, `파일 > 데이터 불러오기`에서 GPX 파일을 추가합니다.
+`main.py`가 실행될 때마다 `gui.ui`, `profile_dialog.ui`, `weekly_summary.ui`를 각각 Python 화면 모듈로 변환합니다. 변환 도구는 PyQt5에 포함되어 있어 별도 설치가 필요하지 않습니다. 첫 실행 시 프로필을 등록하고, `파일 > 데이터 불러오기`에서 GPX 파일을 추가합니다.
 
 테스트는 다음 명령으로 실행합니다.
 
